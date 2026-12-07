@@ -66,7 +66,7 @@ coolify deploy uuid <app-uuid>
 | `BACKUP_*` | | See [Backups](#backups). |
 | `TWO_FACTOR_ISSUER` | `Bigcapital` | Name shown in authenticator apps. |
 | `AI_ASSISTANT_ENABLED`, `OPENAI_API_KEY` | off | Bigcapital's built-in assistant sends questions and aggregated business data to OpenAI. |
-| `PLAID_*` | empty | Automatic bank feeds through your own [Plaid](https://plaid.com) account. |
+| `PLAID_*` | empty | Automatic bank feeds through your own [Plaid](https://plaid.com) account. See [Bank feeds with Plaid](#bank-feeds-with-plaid). |
 | `THROTTLE_GLOBAL_LIMIT` | `600` | API requests per minute, shared by all users and agents. |
 
 ## 3. First sign-in
@@ -100,6 +100,27 @@ Create an API key, then follow the [MCP server README](../integrations/mcp-serve
 - **Uncategorized**: anything posted to *Uncategorized Income/Expense* should be reclassified. The daily audit flags it.
 - **Month end**: reconcile each bank and card against its statement, review the P&L and balance sheet, then lock the month (**Accounting → Transactions Locking**).
 - **Sales**: record sales with invoices/receipts, or categorize deposits to your income accounts when payments arrive in the bank.
+
+## Bank feeds with Plaid
+
+Self-hosted Bigcapital connects to banks through **your own** Plaid account. Plaid's free **Trial** plan allows 10 live connections (one per bank login, however many accounts it has). Applying for paid Production access ends Trial eligibility, so only do that if you need more.
+
+1. Sign up at [dashboard.plaid.com](https://dashboard.plaid.com), stay on the Trial plan, and copy the `client_id` and the **Production** secret from **Developers → Keys**. Some large banks (those that use OAuth, such as Chase or Bank of America) also need the company and app profile filled in on the Plaid dashboard before they can be connected.
+2. Set these on the Coolify application and redeploy. Untick *Build Variable* for the secret, so it is not passed into image builds.
+
+   | Variable | Value |
+   |---|---|
+   | `PLAID_ENV` | `production` |
+   | `PLAID_CLIENT_ID` / `PLAID_SECRET` | from step 1 |
+   | `PLAID_LINK_WEBHOOK` | `https://books.example.com/api/banking/plaid/webhooks`, so new transactions arrive automatically |
+   | `PLAID_CLIENT_NAME` | optional, the name shown in the bank connection window (max 30 characters) |
+
+3. In Bigcapital: **Banking → Connect bank**.
+
+Plaid sync behavior to plan for:
+
+- Connecting creates **new** bank accounts in Bigcapital, named "*Institution* - *account*". It does not attach to accounts you already have (for example ones created by an import). To continue an existing account, post a journal on the switch-over date that moves its balance to the new account, then deactivate the old account.
+- Plaid sends about 90 days of past transactions. They arrive as *uncategorized* and change no balance until categorized. **Exclude** the ones already in your books (for example everything up to the last imported date).
 
 ## Backups
 
