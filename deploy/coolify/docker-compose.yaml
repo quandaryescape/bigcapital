@@ -19,11 +19,14 @@
 #   Coolify. Pin BIGCAPITAL_VERSION to a release tag for predictable updates.
 # - ClickHouse is left out: it only serves the multi-workspace analytics of
 #   Bigcapital Cloud and needs a lot of memory.
+# - Every service has a memory cap (mem_limit) so the stack fits on a small
+#   shared server (about 1 GB in normal use) and can never starve other apps.
 
 services:
   # Single entry point: routes /api and /socket to the server, /mcp to the
   # MCP server, everything else to the web app. Coolify points your domain here.
   proxy:
+    mem_limit: 64m
     build:
       context: ./proxy
     environment:
@@ -39,6 +42,7 @@ services:
       retries: 3
 
   webapp:
+    mem_limit: 64m
     image: bigcapitalhq/webapp:${BIGCAPITAL_VERSION:-latest}
     healthcheck:
       test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1/ || exit 1']
@@ -47,6 +51,7 @@ services:
       retries: 3
 
   server:
+    mem_limit: 1g
     image: bigcapitalhq/server:${BIGCAPITAL_VERSION:-latest}
     depends_on:
       mysql:
@@ -60,6 +65,7 @@ services:
       gotenberg:
         condition: service_started
     environment:
+      - NODE_OPTIONS=--max-old-space-size=640
       # Application
       - BASE_URL=${SERVICE_URL_PROXY}
       - APP_JWT_SECRET=${SERVICE_PASSWORD_64_JWT}
@@ -136,6 +142,7 @@ services:
 
   # Runs the system and tenant database migrations on every deploy, then exits.
   migration:
+    mem_limit: 768m
     image: bigcapitalhq/server:${BIGCAPITAL_VERSION:-latest}
     working_dir: /app/packages/server
     command: ['sh', '-c', 'node dist/cli.js system:migrate:latest && node dist/cli.js tenants:migrate:latest']
@@ -147,6 +154,7 @@ services:
       mysql:
         condition: service_healthy
     environment:
+      - NODE_OPTIONS=--max-old-space-size=512
       - DB_HOST=mysql
       - DB_USER=bigcapital
       - DB_PASSWORD=${SERVICE_PASSWORD_MYSQL}
@@ -156,6 +164,7 @@ services:
       - APP_JWT_SECRET=${SERVICE_PASSWORD_64_JWT}
 
   mysql:
+    mem_limit: 640m
     build:
       context: ./mariadb
     environment:
@@ -174,6 +183,7 @@ services:
       start_period: 30s
 
   redis:
+    mem_limit: 128m
     image: redis:7.2-alpine
     command: ['redis-server', '--appendonly', 'yes', '--save', '60', '1']
     volumes:
@@ -185,10 +195,8 @@ services:
       retries: 10
 
   gotenberg:
+    mem_limit: 640m
     image: gotenberg/gotenberg:8
-    command:
-      - gotenberg
-      - --api-disable-health-check-logging
     healthcheck:
       test: ['CMD-SHELL', 'curl -fsS http://127.0.0.1:3000/health >/dev/null || exit 1']
       interval: 30s
@@ -196,6 +204,7 @@ services:
       retries: 3
 
   garage:
+    mem_limit: 192m
     build:
       context: ./garage
     environment:
@@ -207,6 +216,7 @@ services:
   # Creates the Garage layout, access key and bucket on first deploy, then
   # exits. Safe to re-run: it skips anything that already exists.
   garage-init:
+    mem_limit: 64m
     build:
       context: ./garage-init
     restart: 'no'
@@ -225,6 +235,7 @@ services:
   # Callers authenticate with a Bigcapital API key (Authorization: Bearer bc_...),
   # which carries the permissions of the user who created it.
   mcp:
+    mem_limit: 192m
     build:
       context: ../../integrations/mcp-server
     environment:
@@ -242,6 +253,7 @@ services:
   # uploads them to an S3-compatible bucket (Backblaze B2, Cloudflare R2,
   # Wasabi, AWS...). See docs/deploy-coolify.md#backups.
   backup:
+    mem_limit: 256m
     build:
       context: ./backup
     depends_on:
