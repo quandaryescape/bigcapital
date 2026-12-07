@@ -71,7 +71,7 @@ coolify deploy uuid <app-uuid>
 
 ## 3. First sign-in
 
-1. Open `https://books.example.com`, choose **Sign up**, use the allowed email.
+1. Open `https://books.example.com/auth/register` and sign up with the allowed email. The login page shows no **Sign up** link while sign-up is restricted, so go to this address directly.
 2. Onboarding: business name, **base currency** (cannot be changed later), fiscal year start, timezone, date format.
 3. **Turn on two-factor authentication** for your user (Preferences → Security). Consider requiring it for the whole organization.
 
@@ -137,6 +137,7 @@ Redeploy in Coolify (`coolify deploy uuid <app-uuid>`). Migrations run automatic
 ## Troubleshooting
 
 - **Deployment blocked**: `SIGNUP_ALLOWED_EMAILS` is empty.
+- **No "Sign up" link on the login page**: expected while sign-up is restricted. Open `/auth/register` directly.
 - **"Sign-up is disabled"/"not allowed"**: the email does not exactly match `SIGNUP_ALLOWED_EMAILS` (check case).
 - **`server` stuck starting**: check the `migration` and `garage-init` logs; the server waits for both to finish successfully.
 - **Attachments fail**: check `garage-init` logs. Re-running the deployment re-runs it safely.
