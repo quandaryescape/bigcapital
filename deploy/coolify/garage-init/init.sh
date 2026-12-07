@@ -40,9 +40,13 @@ until api GET /v1/status >/dev/null 2>&1; do
   sleep 2
 done
 
-STATUS="$(api GET /v1/status)"
-NODE_ID="$(echo "$STATUS" | jq -r '.node')"
-HAS_ROLE="$(echo "$STATUS" | jq -r --arg id "$NODE_ID" '[.nodes[] | select(.id == $id and .role != null)] | length')"
+NODE_ID="$(api GET /v1/status | jq -r '.node')"
+if [ -z "$NODE_ID" ] || [ "$NODE_ID" = "null" ]; then
+  echo "Could not read the Garage node id from /v1/status" >&2
+  exit 1
+fi
+# The applied layout lists every node that has a role: {version, roles: [{id, zone, capacity, tags}], ...}.
+HAS_ROLE="$(api GET /v1/layout | jq -r --arg id "$NODE_ID" '[.roles[]? | select(.id == $id)] | length')"
 
 if [ "$HAS_ROLE" = "0" ]; then
   echo "==> Assigning layout to node ${NODE_ID}..."
