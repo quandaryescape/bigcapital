@@ -1,0 +1,4 @@
+# Your Wave export and the files the importer writes contain your books.
+*.csv
+*.zip
+wave-*.json

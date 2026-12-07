@@ -1,0 +1,30 @@
+{
+  "name": "bigcapital-mcp-server",
+  "version": "0.1.0",
+  "description": "Model Context Protocol (MCP) server for Bigcapital: read your books and make limited, reviewable changes from an AI agent.",
+  "private": true,
+  "license": "AGPL-3.0",
+  "type": "module",
+  "bin": {
+    "bigcapital-mcp": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "start:stdio": "node dist/index.js --stdio",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "typescript": "5.6.3"
+  }
+}
