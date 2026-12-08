@@ -66,7 +66,7 @@ coolify deploy uuid <app-uuid>
 | `BACKUP_*` | | See [Backups](#backups). |
 | `TWO_FACTOR_ISSUER` | `Bigcapital` | Name shown in authenticator apps. |
 | `AI_ASSISTANT_ENABLED`, `OPENAI_API_KEY` | off | Bigcapital's built-in assistant sends questions and aggregated business data to OpenAI. |
-| `PLAID_*` | empty | Automatic bank feeds through your own [Plaid](https://plaid.com) account. See [Bank feeds with Plaid](#bank-feeds-with-plaid). |
+| `BANK_FEED_ENABLED`, `PLAID_*` | off / empty | Automatic bank feeds through your own [Plaid](https://plaid.com) account. See [Bank feeds with Plaid](#bank-feeds-with-plaid). |
 | `THROTTLE_GLOBAL_LIMIT` | `600` | API requests per minute, shared by all users and agents. |
 
 ## 3. First sign-in
@@ -110,12 +110,13 @@ Self-hosted Bigcapital connects to banks through **your own** Plaid account. Pla
 
    | Variable | Value |
    |---|---|
+   | `BANK_FEED_ENABLED` | `true` (shows the **Connect Bank/Credit Card** button) |
    | `PLAID_ENV` | `production` |
    | `PLAID_CLIENT_ID` / `PLAID_SECRET` | from step 1 |
    | `PLAID_LINK_WEBHOOK` | `https://books.example.com/api/banking/plaid/webhooks`, so new transactions arrive automatically |
    | `PLAID_CLIENT_NAME` | optional, the name shown in the bank connection window (max 30 characters) |
 
-3. In Bigcapital: **Banking → Connect bank**.
+3. In Bigcapital: **Banking → Connect Bank/Credit Card**.
 
 Plaid sync behavior to plan for:
 

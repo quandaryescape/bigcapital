@@ -127,6 +127,8 @@ services:
       - AI_ASSISTANT_ENABLED=${AI_ASSISTANT_ENABLED:-false}
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
       - OPENAI_MODEL=${OPENAI_MODEL:-gpt-6-luna}
+      # Shows "Connect Bank/Credit Card" in Banking; needs the PLAID_* keys below.
+      - BANK_FEED_ENABLED=${BANK_FEED_ENABLED:-false}
       - PLAID_ENV=${PLAID_ENV:-sandbox}
       - PLAID_CLIENT_ID=${PLAID_CLIENT_ID:-}
       - PLAID_SECRET=${PLAID_SECRET:-}
