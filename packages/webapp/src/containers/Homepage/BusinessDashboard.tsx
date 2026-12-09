@@ -12,6 +12,7 @@ import moment from 'moment';
 import React, { useMemo, useState } from 'react';
 import { useHistory } from 'react-router-dom';
 import styled from 'styled-components';
+import { AccountantSuggestions } from './AccountantSuggestions';
 import { BookkeeperChecklist } from './BookkeeperChecklist';
 import { IncomeSpendingChart, MonthlyFlowPoint } from './IncomeSpendingChart';
 import { ACCOUNT_TYPE } from '@/constants/accountTypes';
@@ -448,6 +449,9 @@ export function BusinessDashboard() {
           .filter((card) => !card.plaidInstitutionName)
           .map((card) => ({ id: card.id, name: card.name }))}
       />
+
+      {/* AI Accountant / CFO Cost-Saving Suggestions */}
+      <AccountantSuggestions />
 
       {/* Main 4 KPI Cards */}
       <KpiGrid>

@@ -17,6 +17,7 @@ import type {
 } from '@bigcapital/sdk-ts';
 import { Alert, InputPrependText, MoneyInputGroup } from '@/components';
 import { NS } from '@/constants/classes';
+import { ReconcileStartGuide } from '@/containers/CashFlow/AccountTransactions/Reconciliation/ReconciliationGuidance';
 import { formatReconciliationDate } from '@/containers/CashFlow/AccountTransactions/Reconciliation/utils';
 
 interface ReconcileStatementStepProps {
@@ -63,8 +64,21 @@ export function ReconcileStatementStep({
     endingBalance.trim() !== '' &&
     !Number.isNaN(Number(endingBalance));
 
+  const selectedAccount = accounts.find((a) => a.id === selectedAccountId) as
+    | (BankingAccountsListResponse[number] & {
+        plaidInstitutionName?: string | null;
+      })
+    | undefined;
+
   return (
     <Panel>
+      <ReconcileStartGuide
+        selectedAccountId={selectedAccountId}
+        accountType={selectedAccount?.accountType}
+        isPlaidConnected={Boolean(selectedAccount?.plaidInstitutionName)}
+        uncategorizedCount={meta?.uncategorizedTransactionsCount ?? 0}
+      />
+
       <StepHeader>
         <StepTitle>
           {intl.get('banking.reconciliation.statement_details')}

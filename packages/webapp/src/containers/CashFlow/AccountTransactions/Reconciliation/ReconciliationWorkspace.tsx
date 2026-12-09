@@ -13,6 +13,7 @@ import React from 'react';
 import { createPortal } from 'react-dom';
 import intl from 'react-intl-universal';
 import styled, { css } from 'styled-components';
+import { ReconcileLiveAdvisor } from './ReconciliationGuidance';
 import { ReconciliationSummary } from './ReconciliationSummary';
 import { ReconciliationTransactionsTable } from './ReconciliationTransactionsTable';
 import {
@@ -388,6 +389,19 @@ export function ReconciliationWorkspace({
           onEndingBalanceChange={setEndingBalance}
         />
       </SummarySection>
+
+      <ReconcileLiveAdvisor
+        accountId={accountId}
+        currencyCode={currencyCode || 'USD'}
+        readOnly={readOnly}
+        hasEndingBalance={hasEndingBalance}
+        difference={difference}
+        isBalanced={isBalanced}
+        transactions={detail.transactions}
+        selectedKeys={selectedKeys}
+        uncategorizedCount={detail.meta.uncategorizedTransactionsCount}
+        onToggleTransaction={handleToggle}
+      />
 
       {detail.meta.uncategorizedTransactionsCount > 0 && (
         <Callout

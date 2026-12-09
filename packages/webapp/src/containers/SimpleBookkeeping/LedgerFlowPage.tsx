@@ -12,6 +12,7 @@ import {
   Tag,
   Tooltip,
 } from '@blueprintjs/core';
+import { useQueryClient } from '@tanstack/react-query';
 import moment from 'moment';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useHistory, useLocation } from 'react-router-dom';
@@ -23,19 +24,30 @@ import {
   SIMPLE_PERIOD_OPTIONS,
   SimplePeriodKey,
 } from './dateRanges';
+import {
+  recategorizeCashflowEntry,
+  RecategorizeTarget,
+  RecategorizeTransactionDialog,
+  stripNeedsReviewTag,
+} from './RecategorizeTransactionDialog';
 import type { Account } from '@bigcapital/sdk-ts';
+import { AppToaster } from '@/components';
 import { DashboardInsider } from '@/components/Dashboard';
 import { ACCOUNT_TYPE } from '@/constants/accountTypes';
 import { NS } from '@/constants/classes';
 import { DialogsName } from '@/constants/dialogs';
 import { useAccounts } from '@/hooks/query/accounts';
+import { accountsKeys } from '@/hooks/query/accounts/query-keys';
+import { invalidateBankingQueries } from '@/hooks/query/banking/invalidate-banking';
 import { useGeneralLedgerJson } from '@/hooks/query/FinancialReports';
+import { financialReportsKeys } from '@/hooks/query/FinancialReports/query-keys';
 import { useCurrentOrganizationBaseCurrency } from '@/hooks/query/organization';
 import {
   AccountingBasis,
   useCurrentOrganizationAccountingBasis,
 } from '@/hooks/query/settings';
 import { useDialogActions } from '@/hooks/state';
+import { useApiFetcher } from '@/hooks/useRequest';
 
 export type LedgerFlowMode = 'income' | 'spending';
 
@@ -164,8 +176,15 @@ export function LedgerFlowPage({ mode }: LedgerFlowPageProps) {
   const history = useHistory();
   const location = useLocation();
   const { openDialog } = useDialogActions();
+  const queryClient = useQueryClient();
+  const fetcherCamel = useApiFetcher({ enableCamelCaseTransform: true });
+  const fetcherRaw = useApiFetcher();
   const baseCurrency = useCurrentOrganizationBaseCurrency() || 'USD';
   const orgBasis = useCurrentOrganizationAccountingBasis();
+
+  const [recategorizeTarget, setRecategorizeTarget] =
+    useState<RecategorizeTarget | null>(null);
+  const [approvingId, setApprovingId] = useState<number | null>(null);
 
   const urlParams = useMemo(
     () => new URLSearchParams(location.search),
@@ -374,6 +393,35 @@ export function LedgerFlowPage({ mode }: LedgerFlowPageProps) {
     openDialog(DialogsName.MoneyOutForm, {
       account_type: 'transfer_to_account',
     });
+  };
+
+  const handleQuickApprove = async (tx: FlattenedTransaction) => {
+    if (!tx.referenceId || tx.referenceType !== 'CashflowTransaction') return;
+    setApprovingId(tx.referenceId);
+    try {
+      await recategorizeCashflowEntry({
+        fetcherCamel,
+        fetcherRaw,
+        referenceId: tx.referenceId,
+        newTransactionType: isIncome ? 'OtherIncome' : 'OtherExpense',
+        newCreditAccountId: tx.accountId,
+        newDescription: stripNeedsReviewTag(tx.description),
+      });
+      invalidateBankingQueries(queryClient);
+      queryClient.invalidateQueries({ queryKey: financialReportsKeys.all() });
+      queryClient.invalidateQueries({ queryKey: accountsKeys.all() });
+      AppToaster.show({
+        message: 'Approved! Your AI Bookkeeper will learn this category.',
+        intent: Intent.SUCCESS,
+      });
+    } catch (err: any) {
+      AppToaster.show({
+        message: err?.message || 'Could not approve transaction.',
+        intent: Intent.DANGER,
+      });
+    } finally {
+      setApprovingId(null);
+    }
   };
 
   return (
@@ -645,21 +693,20 @@ export function LedgerFlowPage({ mode }: LedgerFlowPageProps) {
                       <th>Description / Payee</th>
                       <th>Source</th>
                       <th style={{ textAlign: 'right' }}>Amount</th>
+                      <th style={{ textAlign: 'right' }}>Action</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredTransactions.map((tx) => {
                       const editRoute = getEditRouteForTransaction(tx);
+                      const isCashflowTx =
+                        tx.referenceType === 'CashflowTransaction' &&
+                        Boolean(tx.referenceId);
+                      const isFlagged = /^\[NEEDS REVIEW\]/i.test(
+                        tx.description,
+                      );
                       return (
-                        <tr
-                          key={tx.key}
-                          className={editRoute ? 'is-clickable' : undefined}
-                          onClick={
-                            editRoute
-                              ? () => history.push(editRoute)
-                              : undefined
-                          }
-                        >
+                        <tr key={tx.key}>
                           <td className="col-date">{tx.dateFormatted}</td>
                           <td>
                             <Tag minimal={true} round={true}>
@@ -667,7 +714,21 @@ export function LedgerFlowPage({ mode }: LedgerFlowPageProps) {
                             </Tag>
                           </td>
                           <td>
-                            <DescMain>{tx.description}</DescMain>
+                            <DescMain>
+                              {isFlagged && (
+                                <Tag
+                                  intent={Intent.WARNING}
+                                  minimal={true}
+                                  round={true}
+                                  style={{ marginRight: 6 }}
+                                >
+                                  Needs Review
+                                </Tag>
+                              )}
+                              {isFlagged
+                                ? stripNeedsReviewTag(tx.description)
+                                : tx.description}
+                            </DescMain>
                             {(tx.contactName &&
                               tx.contactName !== tx.description) ||
                             tx.referenceNumber ? (
@@ -703,6 +764,57 @@ export function LedgerFlowPage({ mode }: LedgerFlowPageProps) {
                           >
                             {formatCurrencyAmount(tx.amount, baseCurrency)}
                           </td>
+                          <td
+                            style={{ textAlign: 'right', whiteSpace: 'nowrap' }}
+                          >
+                            {isCashflowTx ? (
+                              <RowActions>
+                                {isFlagged && (
+                                  <Tooltip
+                                    content="Confirm this category is correct and remove the Needs Review flag"
+                                    position={Position.TOP}
+                                  >
+                                    <Button
+                                      small={true}
+                                      intent={Intent.SUCCESS}
+                                      minimal={true}
+                                      icon="tick"
+                                      text="Approve"
+                                      loading={approvingId === tx.referenceId}
+                                      onClick={() => handleQuickApprove(tx)}
+                                    />
+                                  </Tooltip>
+                                )}
+                                <Button
+                                  small={true}
+                                  icon="edit"
+                                  text="Change Category"
+                                  onClick={() =>
+                                    setRecategorizeTarget({
+                                      referenceId: tx.referenceId!,
+                                      date: tx.date,
+                                      dateFormatted: tx.dateFormatted,
+                                      accountId: tx.accountId,
+                                      accountName: tx.accountName,
+                                      description: tx.description,
+                                      amount: tx.amount,
+                                      direction: isIncome ? 'in' : 'out',
+                                    })
+                                  }
+                                />
+                              </RowActions>
+                            ) : editRoute ? (
+                              <Button
+                                small={true}
+                                minimal={true}
+                                icon="edit"
+                                text="Edit"
+                                onClick={() => history.push(editRoute)}
+                              />
+                            ) : (
+                              '—'
+                            )}
+                          </td>
                         </tr>
                       );
                     })}
@@ -723,6 +835,13 @@ export function LedgerFlowPage({ mode }: LedgerFlowPageProps) {
           )}
         </TableCard>
       </PageContainer>
+
+      <RecategorizeTransactionDialog
+        target={recategorizeTarget}
+        accounts={allAccounts as Account[]}
+        currencyCode={baseCurrency}
+        onClose={() => setRecategorizeTarget(null)}
+      />
     </DashboardInsider>
   );
 }
@@ -1036,6 +1155,15 @@ const StyledTable = styled.table`
 
 const DescMain = styled.div`
   font-weight: 500;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+`;
+
+const RowActions = styled.div`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 `;
 
 const DescSub = styled.div`
