@@ -174,6 +174,7 @@ export function LedgerFlowPage({ mode }: LedgerFlowPageProps) {
 
   const initialPeriodParam = urlParams.get('period');
   const initialCategoryParam = urlParams.get('category');
+  const initialSearchParam = urlParams.get('search');
 
   const [period, setPeriod] = useState<SimplePeriodKey>(
     isSimplePeriodKey(initialPeriodParam) ? initialPeriodParam : 'this_year',
@@ -182,7 +183,7 @@ export function LedgerFlowPage({ mode }: LedgerFlowPageProps) {
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>(
     initialCategoryParam || 'all',
   );
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(initialSearchParam || '');
   const [sortOrder, setSortOrder] = useState<
     'date_desc' | 'date_asc' | 'amount_desc' | 'amount_asc'
   >('date_desc');
@@ -194,7 +195,10 @@ export function LedgerFlowPage({ mode }: LedgerFlowPageProps) {
     if (initialCategoryParam) {
       setSelectedCategoryId(initialCategoryParam);
     }
-  }, [initialPeriodParam, initialCategoryParam]);
+    if (initialSearchParam !== null) {
+      setSearchQuery(initialSearchParam);
+    }
+  }, [initialPeriodParam, initialCategoryParam, initialSearchParam]);
 
   const effectiveBasis: AccountingBasis = basis ?? orgBasis;
   const dateRange = useMemo(() => getSimplePeriodDateRange(period), [period]);

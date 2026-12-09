@@ -12,6 +12,7 @@ import moment from 'moment';
 import React, { useMemo, useState } from 'react';
 import { useHistory } from 'react-router-dom';
 import styled from 'styled-components';
+import { BookkeeperChecklist } from './BookkeeperChecklist';
 import { IncomeSpendingChart, MonthlyFlowPoint } from './IncomeSpendingChart';
 import { ACCOUNT_TYPE } from '@/constants/accountTypes';
 import { NS } from '@/constants/classes';
@@ -70,6 +71,7 @@ interface CashflowAccountItem {
   formattedAmount?: string;
   uncategorizedTransactionsCount?: number;
   lastFeedsUpdatedFromNow?: string;
+  plaidInstitutionName?: string | null;
 }
 
 function findSection(
@@ -438,6 +440,14 @@ export function BusinessDashboard() {
           </QuickActionDesc>
         </QuickActionCard>
       </QuickActionsGrid>
+
+      {/* Monthly / Quarterly / Yearly Bookkeeper Checklist */}
+      <BookkeeperChecklist
+        totalUncategorized={totalUncategorized}
+        manualCreditCards={creditCards
+          .filter((card) => !card.plaidInstitutionName)
+          .map((card) => ({ id: card.id, name: card.name }))}
+      />
 
       {/* Main 4 KPI Cards */}
       <KpiGrid>
