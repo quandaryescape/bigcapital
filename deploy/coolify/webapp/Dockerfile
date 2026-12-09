@@ -4,7 +4,8 @@ FROM node:22-alpine AS builder
 WORKDIR /app
 
 ENV HUSKY=0
-ENV NODE_OPTIONS=--max-old-space-size=1536
+ENV NODE_OPTIONS=--max-old-space-size=3072
+ENV VITE_SKIP_LEGACY=true
 
 RUN npm install -g pnpm@9.15.9
 
@@ -16,16 +17,16 @@ COPY shared ./shared
 # Install only webapp and its workspace dependencies (skips server & playwright)
 RUN pnpm install --frozen-lockfile --filter "@bigcapital/webapp..."
 
-# Copy webapp source
-COPY packages/webapp ./packages/webapp
-
-# Build shared workspace packages, then build the webapp bundle
+# Build shared workspace packages in their own cached layer
 RUN pnpm --filter "@bigcapital/utils" \
          --filter "@bigcapital/sdk-ts" \
          --filter "@bigcapital/pdf-templates" \
          --filter "@bigcapital/email-components" \
-         run build \
- && pnpm --filter "@bigcapital/webapp" run build
+         run build
+
+# Copy webapp source and build the production bundle
+COPY packages/webapp ./packages/webapp
+RUN pnpm --filter "@bigcapital/webapp" run build
 
 # Stage 2: Serve static assets with nginx
 FROM nginx:stable-alpine

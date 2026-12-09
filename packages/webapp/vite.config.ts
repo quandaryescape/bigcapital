@@ -23,10 +23,14 @@ export default defineConfig(({ mode }) => {
   const port = Number(env.PORT) || 4000;
   const plugins: PluginOption[] = [
     react(),
-    legacy({
-      targets: ['defaults', 'not IE 11'],
-      additionalLegacyPolyfills: ['regenerator-runtime/runtime'],
-    }),
+    ...(env.VITE_SKIP_LEGACY === 'true'
+      ? []
+      : [
+          legacy({
+            targets: ['defaults', 'not IE 11'],
+            additionalLegacyPolyfills: ['regenerator-runtime/runtime'],
+          }),
+        ]),
   ];
 
   return {
