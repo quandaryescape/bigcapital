@@ -43,7 +43,9 @@ services:
 
   webapp:
     mem_limit: 64m
-    image: bigcapitalhq/webapp:${BIGCAPITAL_VERSION:-latest}
+    build:
+      context: ../..
+      dockerfile: deploy/coolify/webapp/Dockerfile
     healthcheck:
       test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1/ || exit 1']
       interval: 30s

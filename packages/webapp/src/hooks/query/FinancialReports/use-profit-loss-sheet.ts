@@ -1,5 +1,6 @@
 import {
   fetchProfitLossTable,
+  fetchProfitLossJson,
   fetchProfitLossXlsx,
   fetchProfitLossCsv,
   fetchProfitLossPdf,
@@ -17,6 +18,8 @@ import { financialReportsKeys } from './query-keys';
 import type {
   ProfitLossTableQuery,
   ProfitLossTableResponse,
+  ProfitLossJsonQuery,
+  ProfitLossJsonResponse,
   ProfitLossXlsxQuery,
   ProfitLossCsvQuery,
   ProfitLossPdfQuery,
@@ -34,6 +37,21 @@ export function useProfitLossSheet(
     ...props,
     queryKey: financialReportsKeys.profitLoss(query),
     queryFn: () => fetchProfitLossTable(fetcher, query),
+  });
+}
+
+export function useProfitLossJson(
+  query: ProfitLossJsonQuery,
+  props?: Omit<
+    UseQueryOptions<ProfitLossJsonResponse, Error>,
+    'queryKey' | 'queryFn'
+  >,
+) {
+  const fetcher = useApiFetcher({ enableCamelCaseTransform: true });
+  return useQuery({
+    ...props,
+    queryKey: financialReportsKeys.profitLossJson(query),
+    queryFn: () => fetchProfitLossJson(fetcher, query),
   });
 }
 

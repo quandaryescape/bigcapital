@@ -1561,6 +1561,29 @@ const buildDashboardRoutes = () => [
     breadcrumb: intl.get('ai_assistant.title'),
     pageTitle: intl.get('ai_assistant.title'),
   },
+  // Simple Bookkeeping Views (Income & Spending)
+  {
+    path: '/income',
+    component: lazy(() =>
+      import('@/containers/SimpleBookkeeping/IncomePage').then((m) => ({
+        default: m.IncomePage,
+      })),
+    ),
+    breadcrumb: 'Income',
+    pageTitle: 'Income',
+    hint: 'All money coming into your business across income categories.',
+  },
+  {
+    path: '/spending',
+    component: lazy(() =>
+      import('@/containers/SimpleBookkeeping/SpendingPage').then((m) => ({
+        default: m.SpendingPage,
+      })),
+    ),
+    breadcrumb: 'Spending',
+    pageTitle: 'Spending',
+    hint: 'All business spending across credit cards, bank accounts, and expenses.',
+  },
   // Homepage
   {
     path: `/`,

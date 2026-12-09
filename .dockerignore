@@ -66,6 +66,7 @@ Thumbs.db
 # Docker files (don't copy Dockerfiles into themselves)
 docker-compose*.yml
 Dockerfile*
+!deploy/coolify/webapp/Dockerfile
 .dockerignore
 
 # Misc
@@ -80,9 +81,9 @@ playwright.config.ts
 # Source maps (not needed in production)
 *.map
 
-# TypeScript configs (not needed at runtime)
-tsconfig*.json
-!tsconfig.json
+# TypeScript configs (needed by workspace builds in Docker)
+# tsconfig*.json
+# !tsconfig.json
 
 # Linting/formatting
 .eslintrc*

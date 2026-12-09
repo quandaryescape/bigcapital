@@ -1,5 +1,6 @@
 import {
   fetchGeneralLedgerTable,
+  fetchGeneralLedgerJson,
   fetchGeneralLedgerXlsx,
   fetchGeneralLedgerCsv,
   fetchGeneralLedgerPdf,
@@ -17,6 +18,8 @@ import { financialReportsKeys } from './query-keys';
 import type {
   GeneralLedgerTableQuery,
   GeneralLedgerTableResponse,
+  GeneralLedgerJsonQuery,
+  GeneralLedgerJsonResponse,
   GeneralLedgerXlsxQuery,
   GeneralLedgerCsvQuery,
   GeneralLedgerPdfQuery,
@@ -34,6 +37,21 @@ export function useGeneralLedgerSheet(
     ...props,
     queryKey: financialReportsKeys.generalLedger(query),
     queryFn: () => fetchGeneralLedgerTable(fetcher, query),
+  });
+}
+
+export function useGeneralLedgerJson(
+  query: GeneralLedgerJsonQuery,
+  props?: Omit<
+    UseQueryOptions<GeneralLedgerJsonResponse, Error>,
+    'queryKey' | 'queryFn'
+  >,
+) {
+  const fetcher = useApiFetcher({ enableCamelCaseTransform: true });
+  return useQuery({
+    ...props,
+    queryKey: financialReportsKeys.generalLedgerJson(query),
+    queryFn: () => fetchGeneralLedgerJson(fetcher, query),
   });
 }
 

@@ -881,3 +881,394 @@ export const SidebarMenu: SidebarMenuItem[] = [
     ],
   },
 ];
+
+/**
+ * Tailored plain-English sidebar menu for simple service / booking businesses
+ * (e.g. escape rooms) without removing any Bigcapital capabilities.
+ */
+export const SimpleSidebarMenu: SidebarMenuItem[] = [
+  {
+    text: 'Dashboard',
+    type: ISidebarMenuItemType.Link,
+    disabled: false,
+    href: '/',
+    matchExact: true,
+  },
+  {
+    text: <T id={'sidebar.ai_assistant'} />,
+    type: ISidebarMenuItemType.Link,
+    disabled: false,
+    href: '/ai',
+    matchExact: true,
+    aiAssistant: true,
+  },
+  {
+    text: 'My Money',
+    type: ISidebarMenuItemType.Group,
+    children: [
+      {
+        text: 'Banks & Credit Cards',
+        href: '/cashflow-accounts',
+        type: ISidebarMenuItemType.Link,
+        permission: {
+          subject: AbilitySubject.Cashflow,
+          ability: CashflowAction.View,
+        },
+      },
+      {
+        text: 'Income',
+        href: '/income',
+        type: ISidebarMenuItemType.Link,
+        permission: {
+          subject: AbilitySubject.Report,
+          ability: ReportsAction.READ_GENERAL_LEDGET,
+        },
+      },
+      {
+        text: 'Spending',
+        href: '/spending',
+        type: ISidebarMenuItemType.Link,
+        permission: {
+          subject: AbilitySubject.Report,
+          ability: ReportsAction.READ_GENERAL_LEDGET,
+        },
+      },
+      {
+        text: 'Reconcile Statements',
+        href: '/reconcile',
+        type: ISidebarMenuItemType.Link,
+        permission: {
+          subject: AbilitySubject.Cashflow,
+          ability: CashflowAction.Reconcile,
+        },
+      },
+      {
+        text: 'Auto-Rules',
+        href: '/bank-rules',
+        type: ISidebarMenuItemType.Link,
+      },
+    ],
+  },
+  {
+    text: 'Reports',
+    type: ISidebarMenuItemType.Group,
+    children: [
+      {
+        text: 'Profit & Loss',
+        href: '/financial-reports/profit-loss-sheet',
+        type: ISidebarMenuItemType.Link,
+        permission: {
+          subject: AbilitySubject.Report,
+          ability: ReportsAction.READ_PROFIT_LOSS,
+        },
+      },
+      {
+        text: 'Balance Sheet',
+        href: '/financial-reports/balance-sheet',
+        type: ISidebarMenuItemType.Link,
+        permission: {
+          subject: AbilitySubject.Report,
+          ability: ReportsAction.READ_BALANCE_SHEET,
+        },
+      },
+      {
+        text: 'Cash Flow',
+        href: '/financial-reports/cash-flow',
+        type: ISidebarMenuItemType.Link,
+        permission: {
+          subject: AbilitySubject.Report,
+          ability: ReportsAction.READ_CASHFLOW_ACCOUNT_TRANSACTION,
+        },
+      },
+      {
+        text: 'All Reports',
+        href: '/financial-reports',
+        type: ISidebarMenuItemType.Link,
+        matchExact: true,
+        permission: {
+          subject: AbilitySubject.Report,
+          ability: ReportsAction.ALL,
+        },
+      },
+    ],
+  },
+  {
+    text: 'Bookkeeping',
+    type: ISidebarMenuItemType.Group,
+    children: [
+      {
+        text: 'Categories (Accounts)',
+        href: '/accounts',
+        type: ISidebarMenuItemType.Link,
+        permission: {
+          subject: AbilitySubject.Account,
+          ability: AccountAction.View,
+        },
+      },
+      {
+        text: 'Expense Entries',
+        href: '/expenses',
+        type: ISidebarMenuItemType.Link,
+        permission: {
+          subject: AbilitySubject.Expense,
+          ability: ExpenseAction.View,
+        },
+      },
+      {
+        text: 'Vendors',
+        href: '/vendors',
+        type: ISidebarMenuItemType.Link,
+        permission: {
+          subject: AbilitySubject.Vendor,
+          ability: VendorAction.Create,
+        },
+      },
+    ],
+  },
+  {
+    text: 'More',
+    type: ISidebarMenuItemType.Group,
+    children: [
+      {
+        text: 'More Tools',
+        type: ISidebarMenuItemType.Overlay,
+        overlayId: ISidebarMenuOverlayIds.MoreTools,
+        children: [
+          {
+            text: 'Quick Actions',
+            type: ISidebarMenuItemType.Group,
+            children: [
+              {
+                text: 'Add Money In (Deposit)',
+                href: '/cashflow-accounts',
+                type: ISidebarMenuItemType.Dialog,
+                dialogName: DialogsName.MoneyInForm,
+                permission: {
+                  subject: AbilitySubject.Cashflow,
+                  ability: CashflowAction.Create,
+                },
+              },
+              {
+                text: 'Add Money Out / Transfer',
+                href: '/cashflow-accounts',
+                type: ISidebarMenuItemType.Dialog,
+                dialogName: DialogsName.MoneyOutForm,
+                permission: {
+                  subject: AbilitySubject.Cashflow,
+                  ability: CashflowAction.Create,
+                },
+              },
+              {
+                text: 'New Expense Entry',
+                href: '/expenses/new',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Expense,
+                  ability: ExpenseAction.Create,
+                },
+              },
+            ],
+          },
+          {
+            text: 'Advanced Accounting',
+            type: ISidebarMenuItemType.Group,
+            children: [
+              {
+                text: <T id={'sidebar.manual_journals'} />,
+                href: '/manual-journals',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.ManualJournal,
+                  ability: ManualJournalAction.View,
+                },
+              },
+              {
+                text: <T id={'sidebar.make_journal_entry'} />,
+                href: '/make-journal-entry',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.ManualJournal,
+                  ability: ManualJournalAction.Create,
+                },
+              },
+              {
+                text: <T id={'sidebar.recurring_journals'} />,
+                href: '/recurring-journals',
+                type: ISidebarMenuItemType.Link,
+                feature: Features.RecurringJournals,
+                permission: {
+                  subject: AbilitySubject.RecurringJournal,
+                  ability: RecurringJournalAction.View,
+                },
+              },
+              {
+                text: <T id={'sidebar.budgets'} />,
+                href: '/budgets',
+                type: ISidebarMenuItemType.Link,
+                feature: Features.Budgeting,
+                permission: BUDGET_VIEW_PERMISSION,
+              },
+              {
+                text: <T id={'sidebar.transactions_locaking'} />,
+                href: '/transactions-locking',
+                type: ISidebarMenuItemType.Link,
+              },
+              {
+                text: 'Tax Rates',
+                href: '/tax-rates',
+                type: ISidebarMenuItemType.Link,
+                feature: Features.SalesTax,
+                permission: {
+                  subject: AbilitySubject.TaxRate,
+                  ability: TaxRateAction.View,
+                },
+              },
+            ],
+          },
+          {
+            text: 'Sales & Invoicing',
+            type: ISidebarMenuItemType.Group,
+            children: [
+              {
+                text: <T id={'sidebar.invoices'} />,
+                href: '/invoices',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Invoice,
+                  ability: SaleInvoiceAction.View,
+                },
+              },
+              {
+                text: <T id={'sidebar.estimates'} />,
+                href: '/estimates',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Estimate,
+                  ability: SaleEstimateAction.View,
+                },
+              },
+              {
+                text: <T id={'sidebar.recurring_invoices'} />,
+                href: '/recurring-invoices',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.RecurringInvoice,
+                  ability: RecurringInvoiceAction.View,
+                },
+              },
+              {
+                text: <T id={'sidebar.receipts'} />,
+                href: '/receipts',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Receipt,
+                  ability: SaleReceiptAction.View,
+                },
+              },
+              {
+                text: <T id={'sidebar.credit_notes'} />,
+                href: '/credit-notes',
+                type: ISidebarMenuItemType.Link,
+              },
+              {
+                text: <T id={'sidebar.payments_received'} />,
+                href: '/payments-received',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.PaymentReceive,
+                  ability: PaymentReceiveAction.View,
+                },
+              },
+              {
+                text: <T id={'sidebar.customers'} />,
+                href: '/customers',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Customer,
+                  ability: CustomerAction.View,
+                },
+              },
+            ],
+          },
+          {
+            text: 'Purchases & Bills',
+            type: ISidebarMenuItemType.Group,
+            children: [
+              {
+                text: <T id={'bills'} />,
+                href: '/bills',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Bill,
+                  ability: BillAction.View,
+                },
+              },
+              {
+                text: <T id={'sidebar_vendor_credits'} />,
+                href: '/vendor-credits',
+                type: ISidebarMenuItemType.Link,
+              },
+              {
+                text: <T id={'payments_made'} />,
+                href: '/payments-made',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.PaymentMade,
+                  ability: PaymentMadeAction.View,
+                },
+              },
+            ],
+          },
+          {
+            text: 'Products & Inventory',
+            type: ISidebarMenuItemType.Group,
+            children: [
+              {
+                text: <T id={'sidebar.items'} />,
+                href: '/items',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Item,
+                  ability: ItemAction.View,
+                },
+              },
+              {
+                text: <T id={'categories'} />,
+                href: '/items/categories',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.Item,
+                  ability: ItemAction.View,
+                },
+              },
+              {
+                text: <T id={'sidebar.inventory_adjustments'} />,
+                href: '/inventory-adjustments',
+                type: ISidebarMenuItemType.Link,
+                permission: {
+                  subject: AbilitySubject.InventoryAdjustment,
+                  ability: InventoryAdjustmentAction.View,
+                },
+              },
+              {
+                text: <T id={'sidebar.warehouse_transfer'} />,
+                href: '/warehouses-transfers',
+                type: ISidebarMenuItemType.Link,
+                feature: Features.Warehouses,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        text: 'Settings',
+        href: '/preferences',
+        type: ISidebarMenuItemType.Link,
+        permission: {
+          subject: AbilitySubject.Preferences,
+          ability: PreferencesAbility.Mutate,
+        },
+      },
+    ],
+  },
+];

@@ -174,7 +174,9 @@ function CashflowBankAccount({
               ? `Updated ${account.lastFeedsUpdatedFromNow} ago`
               : ''
           }
-          uncategorizedTransactionsCount={undefined}
+          uncategorizedTransactionsCount={
+            account.uncategorizedTransactionsCount || undefined
+          }
         />
       </CashflowAccountAnchor>
     </ContextMenu>

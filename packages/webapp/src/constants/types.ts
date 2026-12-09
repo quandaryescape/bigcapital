@@ -30,9 +30,12 @@ export interface PreferencesMenuItem {
 }
 
 export interface QuickNewActionOption {
-  path: string;
+  path?: string;
+  dialogName?: string;
+  dialogPayload?: Record<string, unknown>;
   name: string;
-  permission: PermissionOption;
+  label?: string;
+  permission?: PermissionOption;
 }
 
 export interface ItemPaymentTransactionOption {

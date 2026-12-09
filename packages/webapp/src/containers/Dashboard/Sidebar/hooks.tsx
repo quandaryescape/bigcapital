@@ -1,7 +1,7 @@
 import * as FF from 'fp-ts/function';
 import _, { isEmpty, includes } from 'lodash';
 import React from 'react';
-import { useHistory } from 'react-router-dom';
+import { useHistory, useLocation } from 'react-router-dom';
 import {
   ISidebarMenuItem,
   ISidebarMenuItemDialog,
@@ -11,8 +11,8 @@ import {
   ISidebarSubscriptionAbility,
 } from './interfaces';
 import type { SidebarMenuItem } from '@/constants/sidebarMenu';
-import { SidebarMenu } from '@/constants/sidebarMenu';
-import { useAbilityContext } from '@/hooks';
+import { SidebarMenu, SimpleSidebarMenu } from '@/constants/sidebarMenu';
+import { useAbilityContext, useSimpleMode } from '@/hooks';
 import { useAiAssistantStatus, useSubscription } from '@/hooks/query';
 import {
   useSidebarSubmnuActions,
@@ -326,8 +326,11 @@ const findSubmenuBySubmenuId =
  * @returns {ISidebarMenuItem[]}
  */
 export function useMainSidebarMenu(): ISidebarMenuItem[] {
+  const { simpleMode } = useSimpleMode();
+  const activeMenu = simpleMode ? SimpleSidebarMenu : SidebarMenu;
+
   return FF.pipe(
-    SidebarMenu,
+    activeMenu,
     useFilterSidebarMenuAbility,
     filterSidebarItemHasNoChildren,
     useAssocSidebarItemHasChildren,
@@ -363,11 +366,14 @@ function useAssocSidebarItemHasChildren(
  * @returns {ISidebarMenuItem[]}
  */
 export function useSubSidebarMenu(submenuId: unknown): ISidebarMenuItem[] {
-  if (!submenuId) return [];
+  const { simpleMode } = useSimpleMode();
+  const activeMenu = simpleMode ? SimpleSidebarMenu : SidebarMenu;
+  const subMenu = submenuId
+    ? findSubmenuBySubmenuId(submenuId)(activeMenu)
+    : [];
 
   return FF.pipe(
-    SidebarMenu,
-    findSubmenuBySubmenuId(submenuId),
+    subMenu,
     useFilterSidebarMenuAbility,
     filterSidebarItemHasNoChildren,
     useFlatSidebarMenu,
@@ -391,9 +397,21 @@ export function useObserveSidebarExpendedBodyclass(sidebarExpended: boolean) {
  */
 export function useIsSidebarMenuItemActive(item: ISidebarMenuItem): boolean {
   const { submenuId } = useSidebarSubmenu();
-  return (
-    item.type === ISidebarMenuItemType.Overlay && submenuId === item.overlayId
-  );
+  const location = useLocation();
+
+  if (item.type === ISidebarMenuItemType.Overlay) {
+    return submenuId === item.overlayId;
+  }
+  if (item.type === ISidebarMenuItemType.Link && item.href) {
+    if (item.matchExact || item.href === '/') {
+      return location.pathname === item.href;
+    }
+    return (
+      location.pathname === item.href ||
+      location.pathname.startsWith(`${item.href}/`)
+    );
+  }
+  return false;
 }
 
 /**

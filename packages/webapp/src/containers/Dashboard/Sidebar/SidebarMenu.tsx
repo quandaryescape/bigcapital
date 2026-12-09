@@ -41,7 +41,7 @@ function SidebarMenuItem({ item, index }: SidebarMenuItemProps) {
       dropdownType={item.dropdownType || 'collapse'}
       onClick={item.onClick}
       active={isActive}
-      intent={Intent.NONE}
+      intent={isActive ? Intent.PRIMARY : Intent.NONE}
     />
   );
 }

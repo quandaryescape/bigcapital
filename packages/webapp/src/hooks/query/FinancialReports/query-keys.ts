@@ -32,8 +32,12 @@ export const financialReportsKeys = {
     [FINANCIAL_REPORT, TRIAL_BALANCE_SHEET, query] as const,
   profitLoss: (query?: Record<string, unknown>) =>
     [FINANCIAL_REPORT, PROFIT_LOSS_SHEET, query] as const,
+  profitLossJson: (query?: Record<string, unknown>) =>
+    [FINANCIAL_REPORT, PROFIT_LOSS_SHEET, 'JSON', query] as const,
   generalLedger: (query?: Record<string, unknown>) =>
     [FINANCIAL_REPORT, GENERAL_LEDGER, query] as const,
+  generalLedgerJson: (query?: Record<string, unknown>) =>
+    [FINANCIAL_REPORT, GENERAL_LEDGER, 'JSON', query] as const,
   reconciliationStatus: (query?: Record<string, unknown>) =>
     query
       ? ([FINANCIAL_REPORT, RECONCILIATION_STATUS, query] as const)

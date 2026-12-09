@@ -73,6 +73,13 @@ function CashFlowAccountsActionsBarInner({
       accountType: ACCOUNT_TYPE.BANK,
     });
   };
+  // Handle add credit card account.
+  const handleAddCreditCardAccount = () => {
+    openDialog(DialogsName.AccountForm, {
+      action: AccountDialogAction.NewDefinedType,
+      accountType: ACCOUNT_TYPE.CREDIT_CARD,
+    });
+  };
   // Handle inactive switch changing.
   const handleInactiveSwitchChange = (
     event: React.ChangeEvent<HTMLInputElement>,
@@ -100,6 +107,12 @@ function CashFlowAccountsActionsBarInner({
             icon={<Icon icon={'plus-24'} iconSize={20} />}
             text={<T id={'banking.label.add_bank_account'} />}
             onClick={handleAddBankAccount}
+          />
+          <Button
+            className={Classes.MINIMAL}
+            icon={<Icon icon={'plus-24'} iconSize={20} />}
+            text={'Add Credit Card'}
+            onClick={handleAddCreditCardAccount}
           />
           <NavbarDivider />
         </Can>
